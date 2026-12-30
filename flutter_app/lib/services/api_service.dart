@@ -123,11 +123,11 @@ class ApiService {
     }
   }
 
-  Future<List<Post>> fetchPosts({int limit = 15}) async {
+  Future<List<Post>> fetchPosts({int? limit = 15}) async {
     final query = _source == MockApiSource.inready
         ? 'page=1&limit=$limit'
         : '_limit=$limit';
-    final uri = Uri.parse('$endpoint?$query');
+    final uri = Uri.parse(limit == null ? endpoint : '$endpoint?$query');
     final sw = Stopwatch()..start();
 
     try {

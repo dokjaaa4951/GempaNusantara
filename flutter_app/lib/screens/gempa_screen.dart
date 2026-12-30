@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/gempa.dart';
 import '../services/api_service.dart' show ApiException;
 import '../services/gempa_service.dart';
+import 'catatan_screen.dart';
 import 'peta_gempa.dart';
 
 class GempaScreen extends StatefulWidget {
@@ -26,6 +27,19 @@ class _GempaScreenState extends State<GempaScreen> {
   }
 
   void _reload() => setState(() => _data = _service.fetch(_key));
+
+  void _catatan(List<Gempa> data, [Gempa? selected]) {
+    final events = {
+      for (final g in {?selected, ...data})
+        '${_key == null ? 'Contoh · ' : ''}${g.wilayah} · M ${g.magnitudo} · ${g.waktu}',
+    };
+    Navigator.push(
+      context,
+      MaterialPageRoute<void>(
+        builder: (_) => CatatanScreen(events: events.toList()),
+      ),
+    );
+  }
 
   Future<void> _configure() async {
     var key = '';
@@ -153,6 +167,18 @@ class _GempaScreenState extends State<GempaScreen> {
                           ),
                           if (compact)
                             IconButton(
+                              tooltip: 'Catatan gempa',
+                              onPressed: loading ? null : () => _catatan(data),
+                              icon: const Icon(Icons.note_alt_outlined),
+                            )
+                          else
+                            TextButton.icon(
+                              onPressed: loading ? null : () => _catatan(data),
+                              icon: const Icon(Icons.note_alt_outlined),
+                              label: const Text('Catatan gempa'),
+                            ),
+                          if (compact)
+                            IconButton(
                               tooltip: 'Pengaturan API',
                               onPressed: _configure,
                               icon: const Icon(Icons.key_outlined),
@@ -194,7 +220,7 @@ class _GempaScreenState extends State<GempaScreen> {
                       PetaGempa(
                         data: data,
                         contoh: _key == null,
-                        onDetail: _detail,
+                        onDetail: (g) => _detail(g, data),
                       ),
                       const SizedBox(height: 28),
                       _history(data, compact),
@@ -301,7 +327,7 @@ class _GempaScreenState extends State<GempaScreen> {
                 if (index > 0)
                   const Divider(height: 1, color: Color(0xffe5ebf2)),
                 InkWell(
-                  onTap: () => _detail(gempa),
+                  onTap: () => _detail(gempa, data),
                   child: Padding(
                     padding: EdgeInsets.symmetric(
                       horizontal: compact ? 12 : 24,
@@ -386,7 +412,7 @@ class _GempaScreenState extends State<GempaScreen> {
     );
   }
 
-  void _detail(Gempa gempa) {
+  void _detail(Gempa gempa, List<Gempa> data) {
     final info = {
       'Waktu': gempa.waktu,
       'Magnitudo': gempa.magnitudo.toStringAsFixed(1),
@@ -428,6 +454,14 @@ class _GempaScreenState extends State<GempaScreen> {
           ),
         ),
         actions: [
+          TextButton.icon(
+            onPressed: () {
+              Navigator.pop(dialog);
+              _catatan(data, gempa);
+            },
+            icon: const Icon(Icons.note_add_outlined),
+            label: const Text('Catatan gempa'),
+          ),
           FilledButton(
             onPressed: () => Navigator.pop(dialog),
             child: const Text('Tutup'),

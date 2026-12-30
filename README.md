@@ -1,6 +1,6 @@
 # GempaNusantara
 
-Aplikasi Flutter untuk melihat gempa terbaru di Indonesia, mencari wilayah, dan membuka detail kejadian dari daftar atau peta. Titik oranye menandai kejadian terbaru, sedangkan titik hijau menunjukkan kejadian lainnya.
+Aplikasi Flutter untuk melihat gempa terbaru di Indonesia, mencari wilayah, dan mengelola catatan gempa dengan CRUD. Titik oranye menandai kejadian terbaru, sedangkan titik hijau menunjukkan kejadian lainnya.
 
 **Data bersumber dari BMKG** melalui [API Indonesia](https://apiindonesia.id/produk/gempa/). Layanan menyinkronkan data setiap jam. Gunakan kanal resmi BMKG untuk peringatan darurat.
 
@@ -26,6 +26,23 @@ Saat pertama dibuka, aplikasi menampilkan **Data contoh** dari berkas lokal. Ena
 4. Pilih **Pengaturan API → Gunakan contoh** untuk melepas key. Memuat ulang tab juga menghapus key dari sesi aplikasi.
 
 Gunakan key masing-masing pengguna. Aplikasi mengirimnya langsung ke layanan melalui HTTPS, tidak menyimpannya di repositori atau penyimpanan browser. Permintaan berhasil menggunakan kredit akun.
+
+### Demo CRUD Catatan Gempa
+
+Pilih **Catatan gempa** dari halaman utama atau dari detail kejadian. Formulir memakai wilayah, magnitudo, dan waktu dari gempa yang dipilih. Catatan disimpan di **MockAPI.io** pada resource `/Agil`, terpisah dari data resmi BMKG. Catatan bersifat publik dan dapat diedit bersama. API key Indonesia tidak dikirim ke MockAPI.io.
+
+| Operasi | Langkah presentasi | Permintaan HTTP |
+| --- | --- | --- |
+| Create | Pilih kejadian, tulis isi, klik **Tambah catatan**. | `POST /Agil` |
+| Read | Klik ikon **Muat ulang catatan** untuk membaca kembali dari server. | `GET /Agil` |
+| Update | Klik pensil, ubah isi, lalu **Simpan perubahan**. | `PUT /Agil/{id}` |
+| Delete | Klik tempat sampah, konfirmasi **Hapus**, lalu muat ulang. | `DELETE /Agil/{id}` |
+
+Metode, alamat resource, dan status HTTP terakhir ditampilkan di bawah formulir. Untuk melihat request dan respons JSON, buka **DevTools → Network** dan filter `Agil`. Operasi ini juga bisa dicoba dari mode contoh dengan koneksi internet.
+
+![Catatan gempa setelah POST berhasil dengan status HTTP 201](lab/catatan.png)
+
+Kode: [`CatatanScreen`](flutter_app/lib/screens/catatan_screen.dart) memanggil `createPost`, `fetchPosts`, `updatePost`, dan `deletePost` pada [`ApiService`](flutter_app/lib/services/api_service.dart). Kolom `title` berisi penanda `[GempaNusantara]` dan identitas kejadian, sedangkan `body` berisi catatan. Post praktikum tanpa penanda tidak ditampilkan di menu catatan.
 
 ## Cara kerja
 
