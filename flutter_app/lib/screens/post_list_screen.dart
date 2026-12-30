@@ -26,7 +26,7 @@ class _PostListScreenState extends State<PostListScreen> {
   void initState() {
     super.initState();
     _ownsApiService = widget.apiService == null;
-    _api = widget.apiService ?? ApiService();
+    _api = widget.apiService ?? ApiService(initialSource: MockApiSource.inready);
     _loadPosts();
   }
 
@@ -115,8 +115,8 @@ class _PostListScreenState extends State<PostListScreen> {
                 const SizedBox(height: 6),
                 Text(
                   isEdit
-                      ? 'Endpoint: PUT ${_api.baseUrl}/posts/${existing.id}'
-                      : 'Endpoint: POST ${_api.baseUrl}/posts',
+                      ? 'Endpoint: PUT ${_api.endpoint}/${existing.id}'
+                      : 'Endpoint: POST ${_api.endpoint}',
                   style: Theme.of(ctx).textTheme.bodySmall?.copyWith(
                         fontFamily: 'monospace',
                         color: Theme.of(ctx).colorScheme.onSurfaceVariant,
@@ -182,14 +182,14 @@ class _PostListScreenState extends State<PostListScreen> {
           final idx = _posts.indexWhere((p) => p.id == existing.id);
           if (idx != -1) _posts[idx] = updated;
         });
-        _showSnack('PUT /posts/${existing.id} berhasil (200 OK)');
+        _showSnack('PUT ${_api.source.path}/${existing.id} berhasil (200 OK)');
       } else {
         final created = await _api.createPost(title: title, body: body);
         if (!mounted) return;
         setState(() {
           _posts = [created, ..._posts];
         });
-        _showSnack('POST /posts berhasil — ID #${created.id} (201 Created)');
+        _showSnack('POST ${_api.source.path} berhasil — ID #${created.id}');
       }
     } catch (e) {
       _showSnack(e.toString(), isError: true);
@@ -206,7 +206,7 @@ class _PostListScreenState extends State<PostListScreen> {
       setState(() {
         _posts.removeWhere((p) => p.id == post.id);
       });
-      _showSnack('DELETE /posts/${post.id} berhasil (200 OK)');
+      _showSnack('DELETE ${_api.source.path}/${post.id} berhasil');
     } catch (e) {
       _showSnack(e.toString(), isError: true);
     } finally {
@@ -406,9 +406,8 @@ class _PostListScreenState extends State<PostListScreen> {
       builder: (ctx) => SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
+          child: ListView(
+            shrinkWrap: true,
             children: [
               Text(
                 'Pilih Sumber Mock API',
@@ -484,7 +483,7 @@ class _PostListScreenState extends State<PostListScreen> {
             icon: const Icon(Icons.dns_outlined),
           ),
           IconButton(
-            tooltip: 'Refresh (GET /posts)',
+            tooltip: 'Refresh (GET ${_api.source.path})',
             onPressed: _loadPosts,
             icon: const Icon(Icons.refresh),
           ),
@@ -522,7 +521,7 @@ class _PostListScreenState extends State<PostListScreen> {
                           ),
                         ),
                         Text(
-                          '${_api.baseUrl}/posts',
+                          _api.endpoint,
                           style: TextStyle(
                             fontFamily: 'monospace',
                             fontSize: 12,
@@ -572,13 +571,13 @@ class _PostListScreenState extends State<PostListScreen> {
 
   Widget _buildBody(List<Post> posts) {
     if (_isLoading) {
-      return const Center(
+      return Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            CircularProgressIndicator(),
-            SizedBox(height: 14),
-            Text('Mengambil data via GET /posts ...'),
+            const CircularProgressIndicator(),
+            const SizedBox(height: 14),
+            Text('Mengambil data via GET ${_api.source.path} ...'),
           ],
         ),
       );
@@ -619,8 +618,10 @@ class _PostListScreenState extends State<PostListScreen> {
     }
 
     if (posts.isEmpty) {
-      return const Center(
-        child: Text('Tidak ada data post yang cocok.'),
+      return Center(
+        child: Text(_posts.isEmpty
+            ? 'Belum ada post. Klik Tambah Post untuk membuatnya.'
+            : 'Tidak ada data post yang cocok.'),
       );
     }
 

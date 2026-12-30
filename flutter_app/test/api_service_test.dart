@@ -7,10 +7,26 @@ import 'package:restful_api_lab/services/api_service.dart';
 
 void main() {
   group('ApiService CRUD Operations', () {
+    test('Inready uses MockAPI pagination and numeric string IDs', () async {
+      final api = ApiService(
+        initialSource: MockApiSource.inready,
+        useBackgroundIsolate: false,
+        client: MockClient((request) async {
+          expect(request.url.toString(),
+              'https://6b2e3640e8db50601fe1fd4b.mockapi.io/Agil?page=1&limit=2');
+          return http.Response('[{"id":"7","userId":"3"}]', 200);
+        }),
+      );
+      final post = (await api.fetchPosts(limit: 2)).single;
+      expect(post.id, 7);
+      expect(post.userId, 3);
+    });
+
     test('fetchPosts returns List<Post> on HTTP 200 and logs request', () async {
       final mockClient = MockClient((request) async {
         expect(request.method, 'GET');
         expect(request.url.path, '/posts');
+        expect(request.headers.containsKey('Content-Type'), isFalse);
         return http.Response(
           jsonEncode([
             {'id': 1, 'userId': 1, 'title': 'Post 1', 'body': 'Body 1'},

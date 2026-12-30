@@ -56,7 +56,9 @@ Kenapa memakai **Mock API**? Agar kita bisa langsung fokus belajar integrasi HTT
 
 Di lab ini tersedia **2 opsi Mock API** yang memiliki struktur JSON persis sama:
 
-### Opsi A — JSONPlaceholder (Default, Tanpa Setup!)
+### Opsi A — JSONPlaceholder (Tanpa Setup!)
+
+Aplikasi dibuka dengan **MockAPI.io — Inready** (`/Agil`). Untuk mengikuti contoh `/posts` di bawah, klik **Ganti → JSONPlaceholder (Publik)**.
 Langsung tersedia di internet secara gratis:
 - **Base URL:** `https://jsonplaceholder.typicode.com`
 - **Endpoint utama:** `https://jsonplaceholder.typicode.com/posts`
@@ -241,10 +243,10 @@ Jalankan proyek Flutter yang sudah tersedia di folder `flutter_app/`:
 ```bash
 cd flutter_app
 flutter pub get
-flutter run
+flutter run -t lib/lab.dart
 ```
 
-> **Tip Cepat:** Jika tidak membuka emulator Android/iOS, Anda bisa langsung jalankan di browser Chrome dengan `flutter run -d chrome`!
+> **Tip Cepat:** Untuk latihan CRUD di Chrome, gunakan `flutter run -d chrome -t lib/lab.dart`.
 
 ### Skenario Eksperimen di Kelas:
 1. **Amati Request Pertama (`GET`):** Saat aplikasi dibuka, buka panel **Log HTTP** (ikon terminal di AppBar) dan lihat status `200 OK` beserta waktu respons (ms).

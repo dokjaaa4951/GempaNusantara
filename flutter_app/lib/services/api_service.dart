@@ -12,6 +12,12 @@ enum MockApiSource {
     baseUrl: 'https://jsonplaceholder.typicode.com',
     note: 'Gratis & langsung jalan! POST/PUT/DELETE disimulasikan oleh server.',
   ),
+  inready(
+    label: 'MockAPI.io — Inready',
+    baseUrl: 'https://6b2e3640e8db50601fe1fd4b.mockapi.io',
+    path: '/Agil',
+    note: 'Resource Agil: gunakan kolom title, body, dan userId.',
+  ),
   localDesktop(
     label: 'Local Mock API (Web/Desktop/iOS)',
     baseUrl: 'http://localhost:3000',
@@ -26,11 +32,13 @@ enum MockApiSource {
   const MockApiSource({
     required this.label,
     required this.baseUrl,
+    this.path = '/posts',
     required this.note,
   });
 
   final String label;
   final String baseUrl;
+  final String path;
   final String note;
 }
 
@@ -71,7 +79,7 @@ class ApiService {
   final List<HttpLogEntry> _logs = [];
 
   MockApiSource get source => _source;
-  String get baseUrl => _source.baseUrl;
+  String get endpoint => '${_source.baseUrl}${_source.path}';
   List<HttpLogEntry> get logs => List.unmodifiable(_logs);
 
   void setSource(MockApiSource newSource) {
@@ -115,13 +123,17 @@ class ApiService {
     }
   }
 
-  /// `GET /posts?_limit=<limit>`
   Future<List<Post>> fetchPosts({int limit = 15}) async {
-    final uri = Uri.parse('$baseUrl/posts?_limit=$limit');
+    final query = _source == MockApiSource.inready
+        ? 'page=1&limit=$limit'
+        : '_limit=$limit';
+    final uri = Uri.parse('$endpoint?$query');
     final sw = Stopwatch()..start();
 
     try {
-      final response = await _client.get(uri, headers: _headers).timeout(_timeout);
+      final response = await _client
+          .get(uri, headers: const {'Accept': 'application/json'})
+          .timeout(_timeout);
       sw.stop();
 
       final isOk = response.statusCode == 200;
@@ -161,13 +173,12 @@ class ApiService {
     }
   }
 
-  /// POST /posts
   Future<Post> createPost({
     required String title,
     required String body,
     int userId = 1,
   }) async {
-    final uri = Uri.parse('$baseUrl/posts');
+    final uri = Uri.parse(endpoint);
     final sw = Stopwatch()..start();
     final payload = jsonEncode({
       'userId': userId,
@@ -216,9 +227,8 @@ class ApiService {
     }
   }
 
-  /// PUT /posts/:id
   Future<Post> updatePost(Post post) async {
-    final uri = Uri.parse('$baseUrl/posts/${post.id}');
+    final uri = Uri.parse('$endpoint/${post.id}');
     final sw = Stopwatch()..start();
 
     try {
@@ -262,9 +272,8 @@ class ApiService {
     }
   }
 
-  /// DELETE /posts/:id
   Future<void> deletePost(int id) async {
-    final uri = Uri.parse('$baseUrl/posts/$id');
+    final uri = Uri.parse('$endpoint/$id');
     final sw = Stopwatch()..start();
 
     try {

@@ -18,8 +18,8 @@ class Post {
   /// Mengubah Map JSON dari respons server menjadi objek [Post] yang type-safe.
   factory Post.fromJson(Map<String, dynamic> json) {
     return Post(
-      id: (json['id'] as num?)?.toInt() ?? 0,
-      userId: (json['userId'] as num?)?.toInt() ?? 1,
+      id: int.parse(json['id'].toString()),
+      userId: int.tryParse(json['userId'].toString()) ?? 1,
       title: (json['title'] ?? '').toString(),
       body: (json['body'] ?? '').toString(),
     );

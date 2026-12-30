@@ -1,36 +1,39 @@
 import 'package:material_ui/material_ui.dart';
-import 'screens/post_list_screen.dart';
-import 'services/api_service.dart';
 
-void main() {
-  runApp(const RestfulApiLabApp());
-}
+import 'screens/gempa_screen.dart';
 
-class RestfulApiLabApp extends StatelessWidget {
-  const RestfulApiLabApp({super.key, this.apiService});
+void main() => runApp(const GempaNusantara());
 
-  final ApiService? apiService;
+class GempaNusantara extends StatelessWidget {
+  const GempaNusantara({super.key});
 
   @override
   Widget build(BuildContext context) {
+    const ink = Color(0xff102840);
     return MaterialApp(
-      title: 'RESTful API Lab',
+      title: 'GempaNusantara',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF027DFD),
-          brightness: Brightness.light,
-        ),
         useMaterial3: true,
-      ),
-      darkTheme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF38BDF8),
-          brightness: Brightness.dark,
+        scaffoldBackgroundColor: const Color(0xfff3f6fa),
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xff1260cd))
+            .copyWith(
+              primary: const Color(0xff125bc4),
+              onSurface: ink,
+              surface: Colors.white,
+            ),
+        dividerColor: const Color(0xffe5ebf2),
+        inputDecorationTheme: InputDecorationTheme(
+          filled: true,
+          fillColor: Colors.white,
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: const BorderSide(color: Color(0xffd6e0ec)),
+          ),
         ),
-        useMaterial3: true,
       ),
-      home: PostListScreen(apiService: apiService),
+      home: const GempaScreen(),
     );
   }
 }
